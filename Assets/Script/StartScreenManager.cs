@@ -25,13 +25,23 @@ public class StartScreenManager : MonoBehaviour
     [Header("Opsional")]
     public GameObject hudRoot;
     public MonoBehaviour[] disableWhileMenu;
+    public static bool skipMenuOnLoad;
 
     int lineIndex = 0;
     bool isFading = false;
 
     void Start()
     {
-        ShowMainMenu();
+        if (skipMenuOnLoad)
+        {
+            skipMenuOnLoad = false;
+            mainMenuPanel.SetActive(false);
+            StartGame();
+        }
+        else
+        {
+            ShowMainMenu();
+        }
     }
 
     void ShowMainMenu()
