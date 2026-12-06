@@ -6,6 +6,7 @@ public class StartScreenManager : MonoBehaviour
 {
     [Header("Panels")]
     public GameObject mainMenuPanel;
+    public GameObject levelPanel;
     public GameObject introStoryPanel;
 
     [Header("Intro Story")]
@@ -32,6 +33,8 @@ public class StartScreenManager : MonoBehaviour
 
     void Start()
     {
+        if (levelPanel) levelPanel.SetActive(false);
+
         if (skipMenuOnLoad)
         {
             skipMenuOnLoad = false;
@@ -47,6 +50,7 @@ public class StartScreenManager : MonoBehaviour
     void ShowMainMenu()
     {
         mainMenuPanel.SetActive(true);
+        if (levelPanel) levelPanel.SetActive(false);
         introStoryPanel.SetActive(false);
         if (hudRoot) hudRoot.SetActive(false);
         SetPlayerEnabled(false);
@@ -56,9 +60,31 @@ public class StartScreenManager : MonoBehaviour
         Cursor.visible = true;
     }
 
+    // Tombol MULAI: buka panel pilih level dulu
     public void OnPlayClicked()
     {
         mainMenuPanel.SetActive(false);
+
+        if (levelPanel)
+        {
+            levelPanel.SetActive(true);
+        }
+        else
+        {
+            MulaiIntro();
+        }
+    }
+
+    // Tombol Easy / Medium / Hard: 0 = Easy, 1 = Medium, 2 = Hard
+    public void PilihLevel(int tingkat)
+    {
+        GameSettings.Tingkat = tingkat;
+        if (levelPanel) levelPanel.SetActive(false);
+        MulaiIntro();
+    }
+
+    void MulaiIntro()
+    {
         introStoryPanel.SetActive(true);
 
         lineIndex = 0;
@@ -122,7 +148,6 @@ public class StartScreenManager : MonoBehaviour
         introStoryPanel.SetActive(false);
         if (hudRoot) hudRoot.SetActive(true);
         SetPlayerEnabled(true);
-
         Time.timeScale = 1f;
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
