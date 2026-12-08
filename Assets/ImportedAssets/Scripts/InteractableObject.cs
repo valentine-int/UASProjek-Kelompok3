@@ -10,7 +10,8 @@ public class InteractableObject : MonoBehaviour
         DoorSwing,
         SafeKeypad,
         ArchiveDoor,
-        ExitDoor
+        ExitDoor,
+        OpenChest
     }
 
     public InteractType type;
@@ -18,18 +19,36 @@ public class InteractableObject : MonoBehaviour
     [TextArea(3, 6)]
     public string clueText;
 
+    [Header("Safe Keypad Settings")]
+    public string keypadCode = "4275";
+    public GameObject closedVisual;
+    public GameObject openVisual;
+    public string unlockMessage = "";
+
+    [Header("Ending")]
+    public bool triggersWin = false;
+
     [Header("Animation Settings (Door/Drawer)")]
     public Vector3 openOffset = new Vector3(0, 0, 0.35f);
     public Vector3 openRotation = new Vector3(0, 90f, 0);
 
     private bool isOpen = false;
+    private bool chestUsed = false;
+    public static bool chestOpened = false;
     private Vector3 initialPos;
     private Quaternion initialRot;
+
+    void Awake()
+    {
+        chestOpened = false;
+    }
 
     void Start()
     {
         initialPos = transform.localPosition;
         initialRot = transform.localRotation;
+        if (type == InteractType.Key && PuzzleManager.Instance != null)
+            PuzzleManager.Instance.totalKeysRequired = CountKeys();
     }
 
     void Update()
@@ -44,6 +63,12 @@ public class InteractableObject : MonoBehaviour
             Quaternion target = isOpen ? initialRot * Quaternion.Euler(openRotation) : initialRot;
             transform.localRotation = Quaternion.Slerp(transform.localRotation, target, Time.deltaTime * 6f);
         }
+    }
+
+    int CountKeys()
+    {
+        // Jumlah kunci diatur manual di PuzzleManager > Total Keys Required
+        return PuzzleManager.Instance.totalKeysRequired;
     }
 
     public void Interact()
@@ -69,7 +94,7 @@ public class InteractableObject : MonoBehaviour
                 break;
 
             case InteractType.SafeKeypad:
-                pm.OpenKeypad();
+                pm.OpenKeypad(this);
                 break;
 
             case InteractType.ArchiveDoor:
@@ -86,17 +111,30 @@ public class InteractableObject : MonoBehaviour
                 break;
 
             case InteractType.ExitDoor:
-                if (pm.keysCollected >= pm.totalKeysRequired)
+                int totalKeys = CountKeys();
+                pm.totalKeysRequired = totalKeys;
+                if (pm.keysCollected < totalKeys)
+                {
+                    pm.PlaySFX(pm.sfxDoorLocked);
+                    pm.ShowInspect("Pintu keluar terkunci. Kumpulkan semua kunci dulu! (" + pm.keysCollected + " / " + totalKeys + ")");
+                }
+                else
                 {
                     if (!isOpen) pm.PlaySFX(pm.sfxDoorHeavyOpen);
                     isOpen = true;
                     pm.TriggerWin();
                 }
-                else
-                {
-                    pm.PlaySFX(pm.sfxDoorLocked);
-                    pm.ShowInspect("Pintu Keluar terkunci rapat. Kumpulkan semua 3 Kunci Emas terlebih dahulu!");
-                }
+                break;
+
+            case InteractType.OpenChest:
+                if (chestUsed) break;
+                chestUsed = true;
+                pm.PlaySFX(pm.sfxWoodOpen);
+                string msg = string.IsNullOrEmpty(clueText)
+                    ? "Selamat, kamu berhasil menemukan wasiatnya! Silakan keluar dari mansion ini."
+                    : clueText;
+                pm.ShowInspect(msg);
+                chestOpened = true;
                 break;
         }
     }
