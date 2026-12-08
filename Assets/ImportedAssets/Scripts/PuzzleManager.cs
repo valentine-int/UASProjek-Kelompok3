@@ -16,6 +16,11 @@ public class PuzzleManager : MonoBehaviour
     public GameObject safeDoorOpen;   // Drag group_7 ke sini
     public bool isSafeUnlocked = false;
 
+    [Header("Keypad")]
+    public SafeKeypad keypad; // Drag objek yang punya SafeKeypad ke sini
+    private InteractableObject currentSafe;
+    private bool kotakOpened = false;
+
     [Header("UI Panels")]
     public GameObject inspectPanel;
     public TextMeshProUGUI inspectBodyText;
@@ -104,9 +109,17 @@ public class PuzzleManager : MonoBehaviour
         PlayerMovement.SetCursorState(true);
     }
 
-    public void OpenKeypad()
+    bool IsKotak(InteractableObject s)
     {
-        if (isSafeUnlocked) return;
+        return s != null && s.keypadCode != "4275";
+    }
+
+    public void OpenKeypad(InteractableObject src = null)
+    {
+        currentSafe = src;
+        bool already = IsKotak(src) ? kotakOpened : isSafeUnlocked;
+        if (already) return;
+        if (keypad != null) keypad.correctCode = (src != null) ? src.keypadCode : "4275";
         if (keypadPanel != null) keypadPanel.SetActive(true);
         openedTime = Time.time;
         PlayerMovement.SetCursorState(false);
@@ -120,6 +133,24 @@ public class PuzzleManager : MonoBehaviour
 
     public void UnlockSafe()
     {
+        if (IsKotak(currentSafe))
+        {
+            kotakOpened = true;
+            if (currentSafe.closedVisual != null) currentSafe.closedVisual.SetActive(false);
+            if (currentSafe.openVisual != null) currentSafe.openVisual.SetActive(true);
+            CloseKeypad();
+            PlaySFX(sfxSafeUnlock);
+            if (currentSafe.triggersWin)
+            {
+                TriggerWin();
+            }
+            else
+            {
+                ShowInspect(string.IsNullOrEmpty(currentSafe.unlockMessage) ? "Kotak terbuka!" : currentSafe.unlockMessage);
+            }
+            return;
+        }
+
         isSafeUnlocked = true;
         if (safeDoorClosed != null) safeDoorClosed.SetActive(false);
         if (safeDoorOpen != null) safeDoorOpen.SetActive(true);

@@ -20,14 +20,38 @@ public class PlayerMovement : MonoBehaviour
 
     public static bool canMove = true;
 
+    public GameObject mainMenuPanel;
+    public GameObject levelPanel;
+    public GameObject introStoryPanel;
+    private bool wasMenu = false;
+
+    bool MenuOpen()
+    {
+        return (mainMenuPanel != null && mainMenuPanel.activeInHierarchy)
+            || (levelPanel != null && levelPanel.activeInHierarchy)
+            || (introStoryPanel != null && introStoryPanel.activeInHierarchy);
+    }
+
     void Start()
     {
         controller = GetComponent<CharacterController>();
-        SetCursorState(true);
+        wasMenu = MenuOpen();
+        SetCursorState(!wasMenu);
     }
 
     void Update()
     {
+        if (MenuOpen())
+        {
+            wasMenu = true;
+            if (canMove) SetCursorState(false);
+            return;
+        }
+        if (wasMenu)
+        {
+            wasMenu = false;
+            SetCursorState(true);
+        }
         if (!canMove) return;
 
         // 1. Rotasi Kamera (Mouse Look)
