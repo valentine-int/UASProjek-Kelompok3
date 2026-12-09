@@ -14927,8 +14927,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   pausePanel: {fileID: 1537915315}
-  blockingPanels: []
-  disableWhilePaused: []
+  blockingPanels:
+  - {fileID: 1882923007}
+  - {fileID: 1229083424}
+  - {fileID: 1376354766}
+  - {fileID: 802662121}
+  disableWhilePaused:
+  - {fileID: 1476876904}
+  - {fileID: 963194229}
 --- !u!1 &1593557965
 GameObject:
   m_ObjectHideFlags: 0
@@ -19991,7 +19997,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 0}
+      - m_Target: {fileID: 1591544835}
         m_TargetAssemblyTypeName: StartScreenManager, Assembly-CSharp
         m_MethodName: OnQuitClicked
         m_Mode: 1
