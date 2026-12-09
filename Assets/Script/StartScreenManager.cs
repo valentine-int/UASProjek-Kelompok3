@@ -18,7 +18,7 @@ public class StartScreenManager : MonoBehaviour
     {
         "Kamu diundang oleh Lord Julian ke perpustakaan pribadinya tepat tengah malam.",
         "Namun begitu kamu masuk, pintu terkunci dari luar dan sang pemilik lenyap tanpa jejak.",
-        "Di ruang kerja dan arsip rahasianya tersembunyi tiga Kunci Emas.",
+        "Di ruang kerja dan arsip rahasianya tersembunyi empat Kunci Emas.",
         "Temukan semuanya sebelum fajar tiba, atau kamu akan terjebak selamanya."
     };
     public float fadeDuration = 0.4f;
