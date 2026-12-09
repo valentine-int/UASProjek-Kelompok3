@@ -4,7 +4,7 @@ public class PlayerMovement : MonoBehaviour
 {
     public float moveSpeed = 4.5f;
     public float crouchSpeed = 2.2f;
-    public float mouseSensitivity = 2f;
+    public float mouseSensitivity = 0.7f;
     public Transform playerCamera;
 
     [Header("Crouch Settings")]

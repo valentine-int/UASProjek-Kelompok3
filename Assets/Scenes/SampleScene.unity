@@ -14079,7 +14079,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveSpeed: 4
   crouchSpeed: 2.2
-  mouseSensitivity: 1.5
+  mouseSensitivity: 0.5
   playerCamera: {fileID: 963194228}
   standingHeight: 1.8
   crouchHeight: 1
